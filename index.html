@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#f5f6f8" id="themeColor"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Workout Log">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
-<title>Workout Log V67</title>
+<title>Workout Log V68</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#111827;--muted:#6b7280;--line:#dfe3e8;--blue:#2563eb;--green:#15803d;--red:#dc2626;--input:#fff;--soft:#e7e9ed;--group:#f5f6f8}
 body.dark{--bg:#000;--card:#1c1c1e;--text:#f5f5f7;--muted:#98989f;--line:#38383a;--input:#2c2c2e;--soft:#3a3a3c;--group:var(--bg)}
@@ -91,7 +91,7 @@ function populateMemories(query=""){const q=libKey(query);const f=libUnique(db.h
 let libraryQuery="",libraryOpen={movements:true,locations:true};
 function libraryRows(k){const names=libraryNames(k);return names.map((n,i)=>({n,i})).filter(({n})=>k!=="movements"||libKey(n).includes(libKey(libraryQuery))).map(({n,i})=>`<div class="library-row"><span>${esc(n)}</span><button aria-label="Rename ${esc(n)}" onclick="editLibrary('${k}',${i})"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg></button><button aria-label="Delete ${esc(n)}" onclick="deleteLibrary('${k}',${i})">×</button></div>`).join("")||'<p class="mini">No entries found.</p>'}
 function libraryView(){return `<h2 style="margin:4px 0 8px">Library</h2>${["movements","locations"].map(k=>`<details class="card library-section" ${libraryOpen[k]?"open":""} ontoggle="libraryOpen['${k}']=this.open"><summary>${k==="movements"?"Movements":"Locations"} (${libraryNames(k).length})</summary>${k==="movements"?`<input class="library-search" type="search" placeholder="Search movements..." aria-label="Search movements" value="${esc(libraryQuery)}" oninput="libraryQuery=this.value;document.getElementById('library-movements').innerHTML=libraryRows('movements')">`:""}<div id="library-${k}">${libraryRows(k)}</div></details>`).join("")}`}
-function editLibrary(k,i){const old=libraryNames(k)[i];if(!old)return;const raw=prompt("Rename "+old,old);if(raw===null)return;const n=raw.trim();if(!n||n===old)return;const l=libraryState(),key=libKey(old);if(libraryNames(k).some(v=>libKey(v)===libKey(n)&&libKey(v)!==key)&&!confirm("Merge these names across workout history?"))return;for(const w of [...db.history,current]){if(k==="locations"){if(libKey(w.location)===key)w.location=n}else{for(const e of w.exercises||[])if(libKey(e.name)===key)e.name=n;if(w.quickDraft&&libKey(w.quickDraft.name)===key)w.quickDraft.name=n}}l[k]=l[k].filter(v=>libKey(v)!==key);if(key!==libKey(n))l[k+"Hidden"].push(key);rememberLibrary(k,n);save();render()}
+function editLibrary(k,i){const old=libraryNames(k)[i];if(!old)return;const raw=prompt("Rename "+old,old);if(raw===null)return;const n=raw.trim();if(!n||n===old)return;const l=libraryState(),key=libKey(old);if(libraryNames(k).some(v=>libKey(v)===libKey(n)&&libKey(v)!==key)&&!confirm("Merge these library names? Saved workouts will not change."))return;l[k]=l[k].filter(v=>libKey(v)!==key);if(key!==libKey(n)&&!l[k+"Hidden"].includes(key))l[k+"Hidden"].push(key);rememberLibrary(k,n);save();render()}
 function deleteLibrary(k,i){const n=libraryNames(k)[i];if(!n||!confirm('Remove "'+n+'" from suggestions? Saved workouts will not change.'))return;const l=libraryState(),key=libKey(n);l[k]=l[k].filter(v=>libKey(v)!==key);if(!l[k+"Hidden"].includes(key))l[k+"Hidden"].push(key);save();render()}
 function normalizeMovementName(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase()}
 function groupedExercises(exercises){
@@ -217,7 +217,7 @@ document.querySelectorAll(".bottom button").forEach(b=>b.onclick=()=>{const next
 if("serviceWorker" in navigator){
   window.addEventListener("load", async ()=>{
     try{
-      const reg=await navigator.serviceWorker.register("./sw.js?v=67",{updateViaCache:"none"});
+      const reg=await navigator.serviceWorker.register("./sw.js?v=68",{updateViaCache:"none"});
       await reg.update();
     }catch(e){console.warn("Service worker update failed",e)}
   });
