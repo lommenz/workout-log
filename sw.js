@@ -1,4 +1,4 @@
-const CACHE = "workout-log-v66";
+const CACHE = "workout-log-v67";
 const CORE = [
   "./manifest.json",
   "./icon-180.png",
